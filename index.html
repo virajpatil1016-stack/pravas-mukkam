@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>प्रवास मुक्काम</title>
+<style>
+:root{color-scheme:light dark}
+body{font:17px/1.5 system-ui,sans-serif;max-width:480px;margin:auto;padding:24px 16px}
+input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin-top:10px;border-radius:10px;border:1px solid #888}
+button{background:#0b6e69;color:#fff;border:0}
+article{border-bottom:1px solid #888;padding:12px 0}
+h2{font-size:1.1rem;margin:0}
+</style>
+</head>
+<body>
+<h1>प्रवास मुक्काम</h1>
+<form id="f">
+<input id="p" placeholder="गाव, शहर किंवा ठिकाण" required>
+<button>हॉटेल शोधा</button>
+</form>
+<p id="msg" role="status"></p>
+<div id="list"></div>
+<p translate="no">Google Maps</p>
+<script>
+const $=i=>document.getElementById(i);
+const el=(t,x)=>{const e=document.createElement(t);e.textContent=x||"";return e};
+$("f").onsubmit=async e=>{
+  e.preventDefault();$("list").replaceChildren();$("msg").textContent="शोधत आहे...";
+  const place=$("p").value;
+  try{
+    const r=await fetch("/api/hotels?place="+encodeURIComponent(place)),d=await r.json();
+    if(!r.ok)throw new Error(d.error);
+    $("msg").textContent=d.hotels.length?"":"हॉटेल सापडलं नाही.";
+    for(const h of d.hotels){
+      const a=el("article"),m=el("a","नकाशावर बघा"),b=el("a","भाडं बघा");
+      m.href=h.map;
+      b.href="https://www.google.com/travel/search?q="+encodeURIComponent(h.name+" "+h.address);
+      m.target=b.target="_blank";
+      a.append(el("h2",h.name),el("p",h.address),m," | ",b);$("list").append(a);
+    }
+  }catch(err){$("msg").textContent=err.message}
+};
+</script>
+</body>
+</html>
