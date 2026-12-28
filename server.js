@@ -19,5 +19,5 @@ http.createServer(async(req,res)=>{
   }
   if(url.pathname!=="/"){res.writeHead(404);return res.end("Not found")}
   res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});
-  fs.createReadStream(path.join(__dirname,"public","index.html")).pipe(res);
+  fs.createReadStream(path.join(__dirname,"index.html")).pipe(res);
 }).listen(process.env.PORT||3000,()=>console.log("http://localhost:"+(process.env.PORT||3000)));
